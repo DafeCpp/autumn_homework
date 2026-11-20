@@ -128,4 +128,45 @@ class Graph {
         out_zero_count > in_zero_count ? out_zero_count : in_zero_count;
     return roads_amount;
   }
+  void BridgePart(std::vector<int>& tin, std::vector<int>& low,
+                  std::vector<int>& is_cut,
+                  std::vector<std::pair<int, int>>& bridges, int& timer,
+                  int node, int parent) {
+    tin[node] = timer;
+    low[node] = timer++;
+    int children = 0;
+    for (int to : points_list[node]) {
+      if (to == parent) {
+        continue;
+      }
+      if (tin[to] == -1) {
+        children++;
+        BridgePart(tin, low, is_cut, bridges, timer, to, node);
+        low[node] = std::min(low[to], low[node]);
+        if (low[to] > tin[node]) {
+          bridges.push_back(std::make_pair(node, to));
+        }
+        if (parent != -1 && low[to] >= tin[node]) {
+          is_cut[node] = 1;
+        }
+      } else {
+        low[node] = std::min(low[node], tin[to]);
+      }
+    }
+    if (parent == -1 && children >= 2) {
+      is_cut[node] = 1;
+    }
+  }
+
+  void BridgeFull(std::vector<int>& is_cut,
+                  std::vector<std::pair<int, int>>& bridges) {
+    std::vector<int> tin(points_list.size(), -1);
+    std::vector<int> low(points_list.size(), -1);
+    int timer = 0;
+    for (int node = 0; node < static_cast<int>(points_list.size()); node++) {
+      if (tin[node] == -1) {
+        BridgePart(tin, low, is_cut, bridges, timer, node, -1);
+      }
+    }
+  }
 };
