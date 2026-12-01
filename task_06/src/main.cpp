@@ -14,7 +14,7 @@ int main() {
     --u;
     --v;
     graph[u][v].capacity += c;  // если есть кратные ребра
-    if (!graph[v].count(u)) graph[v][u] = {0, 0};
+    if (!graph[v].count(u)) graph[v][u] = {0, 0, false};
   }
   MaxFlow flow(graph);
   std::cout << flow.max_flow << "\n";

@@ -6,6 +6,7 @@
 struct Flow {
   int flow;
   int capacity;
+  bool is_pipe;  // true - реальное ребро, false - обратное
 };
 
 struct MaxFlow {
