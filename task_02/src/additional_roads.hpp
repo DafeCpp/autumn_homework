@@ -3,6 +3,12 @@
 #include <stack>
 #include <vector>
 
+struct VertexOnStack {
+  // для стэка, чтобы не создавать std::pair
+  int vertex;
+  int index;
+};
+
 class AdditionalRoads {
  public:
   int amount{0};
@@ -27,6 +33,7 @@ class AdditionalRoads {
   std::vector<int> components_id;
   std::vector<bool> has_in;
   std::vector<bool> has_out;
+  std::stack<VertexOnStack> it_stack;
 
   void DFS(int u);
   int GetAmountNewRoads();

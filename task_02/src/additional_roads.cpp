@@ -7,29 +7,47 @@ void AdditionalRoads::GetSCC() {
 }
 
 void AdditionalRoads::DFS(int u) {
+  it_stack.push({u, 0});
   tin[u] = ++timer;
   low[u] = tin[u];
   stack.push(u);
   on_stack[u] = true;
 
-  for (int v : graf[u]) {
-    if (tin[v] == 2e9) {
-      DFS(v);
-      low[u] = std::min(low[u], low[v]);
-    } else if (on_stack[v]) {
-      low[u] = std::min(low[u], tin[v]);
+  while (!it_stack.empty()) {
+    int current = it_stack.top().vertex;
+    int index = it_stack.top().index;
+
+    if (index < graf[current].size()) {
+      int v = graf[current][index];
+      it_stack.top().index = ++index;
+
+      if (tin[v] == 2e9) {
+        tin[v] = ++timer;
+        low[v] = tin[v];
+        stack.push(v);
+        on_stack[v] = true;
+        it_stack.push({v, 0});
+      } else if (on_stack[v]) {
+        low[current] = std::min(low[current], tin[v]);
+      }
+    } else {
+      if (tin[current] == low[current]) {
+        components.push_back({});
+        while (stack.top() != current) {
+          components.back().push_back(stack.top());
+          on_stack[stack.top()] = false;
+          stack.pop();
+        }
+        components.back().push_back(current);
+        on_stack[current] = false;
+        stack.pop();
+      }
+      it_stack.pop();
+      if (!it_stack.empty()) {
+        int parent = it_stack.top().vertex;
+        low[parent] = std::min(low[parent], low[current]);
+      }
     }
-  }
-  if (tin[u] == low[u]) {
-    components.push_back({});
-    while (stack.top() != u) {
-      components.back().push_back(stack.top());
-      on_stack[stack.top()] = false;
-      stack.pop();
-    }
-    components.back().push_back(u);
-    on_stack[u] = false;
-    stack.pop();
   }
 }
 
