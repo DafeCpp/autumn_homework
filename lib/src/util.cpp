@@ -285,3 +285,317 @@ JohnsonResult JohnsonShortestPaths(int n, const std::vector<WeightedEdge>& edges
 
     return {false, dist};
 }
+class DSU {
+public:
+    std::vector<int> parent, rank;
+    DSU(int n) {
+        parent.resize(n + 1);
+        rank.resize(n + 1, 0);
+        for (int i = 1; i <= n; ++i) parent[i] = i;
+    }
+    int Find(int v) {
+        if (parent[v] == v) return v;
+        return parent[v] = Find(parent[v]);
+    }
+    bool Union(int a, int b) {
+        a = Find(a);
+        b = Find(b);
+        if (a == b) return false;
+        if (rank[a] < rank[b]) std::swap(a, b);
+        parent[b] = a;
+        if (rank[a] == rank[b]) rank[a]++;
+        return true;
+    }
+};
+
+MstDegreeResult FindMstWithDegreeConstraint(
+    int n, int s, int d, const std::vector<MstEdge>& edges
+) {
+    if (n == 1) return {true, 0};
+
+    std::vector<MstEdge> valid_edges;
+    for (const auto& e : edges) {
+        if (e.u != e.v) valid_edges.push_back(e);
+    }
+
+    std::sort(valid_edges.begin(), valid_edges.end(), [](const MstEdge& a, const MstEdge& b) {
+        return a.w < b.w;
+    });
+
+    DSU dsu(n);
+    long long total_weight = 0;
+    int s_degree = 0;
+    int edges_count = 0;
+
+    std::vector<MstEdge> s_edges;
+
+    for (const auto& e : valid_edges) {
+        if (dsu.Union(e.u, e.v)) {
+            total_weight += e.w;
+            edges_count++;
+            if (e.u == s || e.v == s) {
+                s_degree++;
+                s_edges.push_back(e);
+            }
+        }
+    }
+
+    if (edges_count != n - 1) return {false, 0};
+
+    if (s_degree <= d) {
+        return {true, total_weight};
+    }
+
+    while (s_degree > d) {
+        long long min_delta = 1e18;
+        int best_s_edge_idx = -1;
+
+        for (int i = 0; i < (int)s_edges.size(); ++i) {
+            DSU temp_dsu(n);
+            long long temp_weight = 0;
+            int temp_edges = 0;
+            
+            for (const auto& e : valid_edges) {
+                if ((e.u == s_edges[i].u && e.v == s_edges[i].v && e.w == s_edges[i].w) ||
+                    (e.u == s_edges[i].v && e.v == s_edges[i].u && e.w == s_edges[i].w)) {
+                    continue;
+                }
+                
+                if (temp_dsu.Union(e.u, e.v)) {
+                    temp_weight += e.w;
+                    temp_edges++;
+                }
+            }
+            
+            if (temp_edges == n - 1) {
+                long long delta = temp_weight - total_weight;
+                if (delta < min_delta) {
+                    min_delta = delta;
+                    best_s_edge_idx = i;
+                }
+            }
+        }
+        
+        if (best_s_edge_idx == -1) {
+            return {false, 0};
+        }
+        
+        MstEdge to_remove = s_edges[best_s_edge_idx];
+        s_edges.erase(s_edges.begin() + best_s_edge_idx);
+        
+        for (auto it = valid_edges.begin(); it != valid_edges.end(); ++it) {
+            if ((it->u == to_remove.u && it->v == to_remove.v && it->w == to_remove.w) ||
+                (it->u == to_remove.v && it->v == to_remove.u && it->w == to_remove.w)) {
+                valid_edges.erase(it);
+                break;
+            }
+        }
+
+        DSU new_dsu(n);
+        total_weight = 0;
+        edges_count = 0;
+        s_degree = 0;
+        std::vector<MstEdge> new_s_edges;
+        
+        for (const auto& e : valid_edges) {
+            if (new_dsu.Union(e.u, e.v)) {
+                total_weight += e.w;
+                edges_count++;
+                if (e.u == s || e.v == s) {
+                    s_degree++;
+                    new_s_edges.push_back(e);
+                }
+            }
+        }
+        
+        if (edges_count != n - 1) {
+            return {false, 0};
+        }
+        
+        s_edges = new_s_edges;
+    }
+
+    return {true, total_weight};
+}
+struct DinicEdge {
+    int to;
+    long long cap;
+    int rev;
+};
+
+long long MaxFlow(int n, int source, int sink, const std::vector<std::vector<int>>& edges, const std::vector<long long>& caps) {
+    if (source == sink) return 0;
+
+    std::vector<std::vector<DinicEdge>> adj(n + 1);
+
+    for (size_t i = 0; i < edges.size(); ++i) {
+        int u = edges[i][0];
+        int v = edges[i][1];
+        long long c = caps[i];
+
+        DinicEdge a{v, c, (int)adj[v].size()};
+        DinicEdge b{u, 0, (int)adj[u].size()};
+        adj[u].push_back(a);
+        adj[v].push_back(b);
+    }
+
+    long long max_flow = 0;
+    std::vector<int> level(n + 1);
+    std::vector<int> ptr(n + 1);
+
+    auto bfs = [&]() -> bool {
+        std::fill(level.begin(), level.end(), -1);
+        level[source] = 0;
+        std::queue<int> q;
+        q.push(source);
+
+        while (!q.empty()) {
+            int v = q.front();
+            q.pop();
+            for (const auto& e : adj[v]) {
+                if (e.cap > 0 && level[e.to] == -1) {
+                    level[e.to] = level[v] + 1;
+                    q.push(e.to);
+                }
+            }
+        }
+        return level[sink] != -1;
+    };
+
+    auto dfs = [&](auto& self, int v, long long pushed) -> long long {
+        if (pushed == 0) return 0;
+        if (v == sink) return pushed;
+
+        for (int& cid = ptr[v]; cid < (int)adj[v].size(); ++cid) {
+            auto& e = adj[v][cid];
+            if (level[e.to] != level[v] + 1 || e.cap == 0) continue;
+
+            long long tr = self(self, e.to, std::min(pushed, e.cap));
+            if (tr == 0) continue;
+
+            e.cap -= tr;
+            adj[e.to][e.rev].cap += tr;
+            return tr;
+        }
+        return 0;
+    };
+
+    while (bfs()) {
+        std::fill(ptr.begin(), ptr.end(), 0);
+        while (long long pushed = dfs(dfs, source, 1e18)) {
+            max_flow += pushed;
+        }
+    }
+
+    return max_flow;
+}
+
+SegmentTree::SegmentTree(const std::vector<long long>& a) {
+    n = a.size() - 1; // a хранит элементы с 1 по n
+    tree.assign(4 * n + 1, INF);
+    if (n > 0) {
+        build(a, 1, 1, n);
+    }
+}
+
+void SegmentTree::build(const std::vector<long long>& a, int v, int tl, int tr) {
+    if (tl == tr) {
+        tree[v] = a[tl];
+    } else {
+        int tm = (tl + tr) / 2;
+        build(a, v * 2, tl, tm);
+        build(a, v * 2 + 1, tm + 1, tr);
+        tree[v] = std::min(tree[v * 2], tree[v * 2 + 1]);
+    }
+}
+
+void SegmentTree::update(int v, int tl, int tr, int pos, long long val) {
+    if (tl == tr) {
+        tree[v] = val;
+    } else {
+        int tm = (tl + tr) / 2;
+        if (pos <= tm) {
+            update(v * 2, tl, tm, pos, val);
+        } else {
+            update(v * 2 + 1, tm + 1, tr, pos, val);
+        }
+        tree[v] = std::min(tree[v * 2], tree[v * 2 + 1]);
+    }
+}
+
+long long SegmentTree::query(int v, int tl, int tr, int l, int r) {
+    if (l > r) return INF;
+    if (l == tl && r == tr) {
+        return tree[v];
+    }
+    int tm = (tl + tr) / 2;
+    return std::min(query(v * 2, tl, tm, l, std::min(r, tm)),
+                    query(v * 2 + 1, tm + 1, tr, std::max(l, tm + 1), r));
+}
+
+void SegmentTree::Update(int pos, long long val) {
+    update(1, 1, n, pos, val);
+}
+
+long long SegmentTree::Query(int l, int r) {
+    return query(1, 1, n, l, r);
+}
+
+LcaTree::LcaTree(int vertices, const std::vector<std::vector<int>>& adj) {
+    n = vertices;
+    max_log = 1;
+    while ((1 << max_log) <= n) max_log++;
+    
+    depth.assign(n + 1, 0);
+    up.assign(n + 1, std::vector<int>(max_log, 1));
+    
+    std::queue<int> q;
+    q.push(1);
+    std::vector<bool> visited(n + 1, false);
+    visited[1] = true;
+    
+    while (!q.empty()) {
+        int v = q.front();
+        q.pop();
+        for (int to : adj[v]) {
+            if (!visited[to]) {
+                visited[to] = true;
+                depth[to] = depth[v] + 1;
+                up[to][0] = v;
+                q.push(to);
+            }
+        }
+    }
+    
+    for (int j = 1; j < max_log; ++j) {
+        for (int i = 1; i <= n; ++i) {
+            up[i][j] = up[up[i][j - 1]][j - 1];
+        }
+    }
+}
+
+int LcaTree::GetLca(int u, int v) {
+    if (depth[u] < depth[v]) std::swap(u, v);
+    
+    for (int j = max_log - 1; j >= 0; --j) {
+        if (depth[u] - (1 << j) >= depth[v]) {
+            u = up[u][j];
+        }
+    }
+    
+    if (u == v) return u;
+    
+    for (int j = max_log - 1; j >= 0; --j) {
+        if (up[u][j] != up[v][j]) {
+            u = up[u][j];
+            v = up[v][j];
+        }
+    }
+    
+    return up[u][0];
+}
+
+int LcaTree::GetDistance(int u, int v) {
+    int lca = GetLca(u, v);
+    return depth[u] + depth[v] - 2 * depth[lca];
+}
