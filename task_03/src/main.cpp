@@ -1,6 +1,5 @@
 #include <iostream>
 #include <vector>
-#include <string>
 #include "../../lib/src/util.hpp"
 
 int main() {
@@ -19,11 +18,10 @@ int main() {
         edges.emplace_back(u, v);
     }
 
-    NetworkVulnerabilities res = find_vulnerabilities(n, edges);
+    NetworkVulnerabilities res = FindVulnerabilities(n, edges);
 
     std::cout << res.critical_routers.size() << "\n";
     
-    // 2. Список устройств
     if (res.critical_routers.empty()) {
         std::cout << "-\n";
     } else {

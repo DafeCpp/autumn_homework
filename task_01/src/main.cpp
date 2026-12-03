@@ -16,7 +16,7 @@ int main() {
         edges.emplace_back(a, b);
     }
 
-    std::vector<int> order = topological_sort(n, edges);
+    std::vector<int> order = TopologicalSort(n, edges);
 
     if (order.empty()) {
         std::cout << -1 << '\n';

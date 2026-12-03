@@ -17,7 +17,7 @@ int main() {
         edges.emplace_back(a, b);
     }
 
-    std::cout << min_edges_to_make_strongly_connected(n, edges) << "\n";
+    std::cout << MinEdgesToMakeStronglyConnected(n, edges) << "\n";
 
     return 0;
 }

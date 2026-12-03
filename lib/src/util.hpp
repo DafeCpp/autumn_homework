@@ -2,10 +2,10 @@
 #include <vector>
 #include <utility>
 
-std::vector<int> topological_sort(int n,
+std::vector<int> TopologicalSort(int n,
                                   const std::vector<std::pair<int,int>>& edges);
 
-int min_edges_to_make_strongly_connected(int n, 
+int MinEdgesToMakeStronglyConnected(int n, 
                                          const std::vector<std::pair<int,int>>& edges);
 
 struct NetworkVulnerabilities {
@@ -13,7 +13,19 @@ struct NetworkVulnerabilities {
     std::vector<std::pair<int, int>> critical_cables;
 };
 
-NetworkVulnerabilities find_vulnerabilities(
+NetworkVulnerabilities FindVulnerabilities(
     int n, 
     const std::vector<std::pair<int, int>>& edges
 );
+
+struct WeightedEdge {
+    int u, v;
+    long long w;
+};
+
+struct JohnsonResult {
+    bool has_negative_cycle;
+    std::vector<std::vector<long long>> dist;
+};
+
+JohnsonResult JohnsonShortestPaths(int n, const std::vector<WeightedEdge>& edges);
