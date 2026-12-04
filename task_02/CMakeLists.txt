@@ -32,6 +32,7 @@ include_directories(${GTEST_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME} PUBLIC Utils)
 
 add_executable(${PROJECT_NAME}_tests ${test_source_list} ${lib_sources})
+
 target_link_libraries(
   ${PROJECT_NAME}_tests
   GTest::gtest_main
