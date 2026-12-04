@@ -75,7 +75,7 @@ task_01/
 Запуск проверок для одной или нескольких задач:
 
 ```bash
-python3 scripts/run_cases.py --tasks task_01
+
 # или несколько задач
 python3 scripts/run_cases.py --tasks task_01 task_02
 ```
@@ -115,7 +115,7 @@ python3 scripts/run_cases.py --tasks task_01 task_02
 
 ```bash
 ./visualize
-```
+```python3 scripts/run_cases.py --tasks task_01
 
 Команда соберёт учебный BFS, проверит тесты, запишет шаги и запустит просмотрщик.
 Для своего решения: `./visualize task_03`. После изменения кода
