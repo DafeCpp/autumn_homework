@@ -7,7 +7,7 @@ int main() {
   int n, m, s, d;
   std::cin >> n >> m >> s >> d;
 
-  std::vector<std::vector<VertexWeight>> graph(n, std::vector<VertexWeight>(n));
+  std::vector<std::vector<VertexWeight>> graph(n);
   for (int i = 0; i < m; ++i) {
     int u, v, w;
     std::cin >> u >> v >> w;
