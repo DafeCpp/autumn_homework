@@ -13,6 +13,7 @@ struct VertexWeight {
 struct Edge {
   int from;
   int to;
+  int weight;
 
   bool operator<(const Edge& other) const {
     if (from != other.from) return from < other.from;
