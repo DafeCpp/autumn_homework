@@ -28,8 +28,8 @@ TEST(ConstellationFlightTest, JustOutOfRange) {
 }
 
 TEST(ConstellationFlightTest, DirectBetterThanDetour) {
-  ConstellationFlight flight({0, 3, 0}, {0, 0, 1}, 100);
-  EXPECT_EQ(flight.min_fuel, 9);
+  ConstellationFlight flight({0, 4, 3}, {0, 0, 4}, 100);
+  EXPECT_EQ(flight.min_fuel, 25);
 }
 
 TEST(ConstellationFlightTest, DetourBetterThanImpossibleDirect) {
@@ -39,7 +39,7 @@ TEST(ConstellationFlightTest, DetourBetterThanImpossibleDirect) {
 
 TEST(ConstellationFlightTest, IntermediateLandings) {
   ConstellationFlight flight({0, 10, 20, 30}, {0, 0, 0, 0}, 100);
-  EXPECT_EQ(flight.min_fuel, 900);
+  EXPECT_EQ(flight.min_fuel, 300);
 }
 
 TEST(ConstellationFlightTest, UnreachableStar) {
@@ -68,11 +68,11 @@ TEST(ConstellationFlightTest, CheaperThroughMiddleStar) {
 }
 
 TEST(ConstellationFlightTest, LargeCoordinates) {
-  ConstellationFlight flight({10000, -10000}, {0, 0}, 10000);
+  ConstellationFlight flight({10000, -10000}, {0, 0}, 400000000LL);
   EXPECT_EQ(flight.min_fuel, 400000000LL);
 }
 
 TEST(ConstellationFlightTest, ChooseBestIntermediate) {
-  ConstellationFlight flight({0, 3, 0, 6, 1}, {0, 0, 4, 4, 1}, 25);
+  ConstellationFlight flight({0, 3, 0, 6, 6}, {0, 0, 4, 4, 4}, 25);
   EXPECT_EQ(flight.min_fuel, 34);
 }
