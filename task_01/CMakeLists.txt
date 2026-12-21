@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.10)
 
 get_filename_component(PROJECT_NAME ${CMAKE_CURRENT_LIST_DIR} NAME)
@@ -33,6 +32,7 @@ include_directories(${GTEST_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME} PUBLIC Utils)
 
 add_executable(${PROJECT_NAME}_tests ${test_source_list} ${lib_sources})
+
 target_link_libraries(
   ${PROJECT_NAME}_tests
   GTest::gtest_main
